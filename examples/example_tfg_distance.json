@@ -1,0 +1,36 @@
+[
+    {
+        "name": "two_ligands_tfg_distance",
+        "sequences": [
+            {
+                "ligand": {
+                    "ligand": "[CH3:1][OH:2]",
+                    "count": 1
+                }
+            },
+            {
+                "ligand": {
+                    "ligand": "[NH2:1][CH3:2]",
+                    "count": 1
+                }
+            }
+        ],
+        "constraint": {
+            "tfg_distance": [
+                {
+                    "entity1": 1,
+                    "copy1": 1,
+                    "position1": 1,
+                    "atom1": 2,
+                    "entity2": 2,
+                    "copy2": 1,
+                    "position2": 1,
+                    "atom2": 1,
+                    "min_distance": 3.0,
+                    "max_distance": 5.0
+                }
+            ]
+        },
+        "modelSeeds": [101]
+    }
+]

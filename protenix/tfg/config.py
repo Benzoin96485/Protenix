@@ -152,6 +152,11 @@ _REQUIRED_FEATURES: dict[str, set[str]] = {
         "pairwise_distance_lower_bound",
         "ref_element",
     },
+    "UserDistancePotential": {
+        "user_distance_index",
+        "user_distance_lower_bound",
+        "user_distance_upper_bound",
+    },
     "InterchainBondPotential": {"interchain_bond_index"},
     "VinaStericPotential": {
         "asym_id",

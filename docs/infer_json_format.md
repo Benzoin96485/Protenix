@@ -329,6 +329,43 @@ Specific atom in the second residue.
 * `min_distance` (float):
   The **expected minimum distance** (in Ångströms) between the specified residues or atoms. For token-contact, you do not need to specify this field. It is 0 by default.
 
+#### training-free atom distance constraint
+
+The `tfg_distance` field applies an atom-to-atom distance interval directly
+during diffusion sampling through Training-Free Guidance (TFG). Unlike
+`contact`, it does not require a constraint-trained model checkpoint. TFG must
+be enabled with `--sample_diffusion.guidance.enable true`.
+
+```json
+"constraint": {
+    "tfg_distance": [
+        {
+            "entity1": 1,
+            "copy1": 1,
+            "position1": 1,
+            "atom1": "O1",
+            "entity2": 2,
+            "copy2": 1,
+            "position2": 1,
+            "atom2": "N1",
+            "min_distance": 3.0,
+            "max_distance": 5.0
+        }
+    ]
+}
+```
+
+Both endpoints must identify exactly one atom. For CCD ligands, use CCD atom
+names. For SMILES ligands, an integer atom-map number can be used instead of an
+atom name. `min_distance` defaults to 0, while `max_distance` is required. All
+distances are in Ångströms and must satisfy
+`0 <= min_distance <= max_distance`.
+
+This is an inference-time geometric restraint. A single distance does not
+determine the complete relative pose of two molecules, and mutually
+incompatible distance restraints may not all be satisfied. Very short target
+distances can also conflict with `VinaStericPotential`.
+
 #### pocket constraint
 
 The `pocket` constraint is defined as a dictionary with three keys: `"binder_chain"`, `"contact_residues"`, and `"max_distance"` to allow chain-residue binding specification.

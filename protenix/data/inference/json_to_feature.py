@@ -27,6 +27,9 @@ from protenix.data.inference.json_parser import (
     add_entity_atom_array,
     remove_leaving_atoms,
 )
+from protenix.data.inference.tfg_distance_featurizer import (
+    featurize_tfg_distances,
+)
 from protenix.data.tokenizer import AtomArrayTokenizer, TokenArray
 from protenix.data.utils import int_to_letters
 from protenix.utils.logger import get_logger
@@ -400,5 +403,12 @@ class SampleDictToFeatures:
                 exclude_std_residue=True,
             )
             feature_dict.update(geometry_featurizer.get_features())
+            feature_dict.update(
+                featurize_tfg_distances(
+                    atom_array=atom_array,
+                    sequences=self.input_dict["sequences"],
+                    constraint_param=self.input_dict.get("constraint", {}),
+                )
+            )
 
         return feature_dict, atom_array, token_array

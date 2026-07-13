@@ -796,6 +796,61 @@ class PairwiseDistancePotential(Potential):
 
 
 @register
+class UserDistancePotential(Potential):
+    """Flat-bottom restraints for user-selected atom pairs.
+
+    Unlike :class:`PairwiseDistancePotential`, these bounds are used exactly as
+    supplied. They are not interpreted as bonds, angles, or VDW clash limits.
+
+    Expected ``feats``:
+        - ``user_distance_index``: ``[2, M]``
+        - ``user_distance_lower_bound``: ``[M]``
+        - ``user_distance_upper_bound``: ``[M]``
+    """
+
+    def _get_inputs(self, coords, feats):
+        idx = feats["user_distance_index"].to(device=coords.device)
+        lower = feats["user_distance_lower_bound"].to(
+            device=coords.device, dtype=coords.dtype
+        )
+        upper = feats["user_distance_upper_bound"].to(
+            device=coords.device, dtype=coords.dtype
+        )
+        return idx, lower, upper
+
+    def _eval(self, coords, feats, params, need_grad: bool):
+        idx, lower, upper = self._get_inputs(coords, feats)
+        if idx.numel() == 0:
+            return (
+                _zeros_energy_and_grad(coords) if need_grad else _zeros_energy(coords)
+            )
+
+        value, grad_value = _distance_value_and_grad(coords, idx, need_grad)
+        energy, dE = _flat_bottom_parabolic(
+            value, torch.ones_like(value), lower, upper
+        )
+        if not need_grad:
+            return _sum_energy(energy)
+        grad_atom = _aggregate_atom_gradients(coords, idx, grad_value, dE)
+        return _sum_energy(energy), grad_atom
+
+    def _project(self, coords, feats, params):
+        idx, lower, upper = self._get_inputs(coords, feats)
+        if idx.numel() == 0:
+            return torch.zeros_like(coords)
+
+        value, grad_value = _distance_value_and_grad(coords, idx, True)
+        below = value < lower
+        above = value > upper
+        mask = below | above
+        target = torch.where(below, lower, upper)
+        violation = value - target
+        return _solve_constraint_projection(
+            coords, idx, violation, grad_value, mask
+        )
+
+
+@register
 class StereoBondPotential(Potential):
     """Stereo double-bond (cis/trans) constraint using |dihedral|.
 
